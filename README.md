@@ -31,6 +31,18 @@ python build.py            # regenerate BJJNotes.html
 
 Then open `BJJNotes.html` in a browser. Click a category header to expand it, then click a technique to read its notes.
 
+## Video files
+
+Put videos in `videos/` and write just the filename in `data/*.md` (e.g. `video: arm-bar-sequence.mp4`). Use **720p H.264 (yuv420p) with AAC audio** — most browsers cannot decode HEVC/H.265, which shows audio with a black picture, and large files do not fit in a GitHub repository.
+
+`build.py` converts referenced videos automatically: if a video is over 50 MB or uses a codec other than H.264, a normal build replaces it in place with a 720p H.264 version (requires `ffmpeg` and `ffprobe` on PATH). The original file is overwritten, so keep any source copy elsewhere. `--check` only reports what would be converted and never changes files.
+
+To convert a clip yourself, use:
+
+```powershell
+ffmpeg -i source.mp4 -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30" -c:v libx264 -crf 22 -pix_fmt yuv420p -c:a copy -movflags +faststart videos/clip.mp4
+```
+
 ## Instructing an agent
 
 Point the agent at `AGENTS.md` (it has the full file format rules) and give it a task like:

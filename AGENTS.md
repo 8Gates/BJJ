@@ -31,8 +31,8 @@ execution: Whip the legs to elevate the hips, then come up on top.
 notes: Do not let your shoulders get flattened first.
 notes: Another note can go on its own line.
 links: https://www.youtube.com/watch?v=example
-image: images/08-ashi-garami/butterfly-ashi.png
-video: videos/08-ashi-garami/butterfly-ashi.mp4
+image: butterfly-ashi.png
+video: arm-bar-sequence.mp4
 alt: Description of the media for screen readers
 caption: Figure 1: what the media shows.
 ```
@@ -46,8 +46,8 @@ Rules:
 - `tags:` — comma-separated labels.
 - `setup:`, `grips:`, `execution:`, `notes:` — rendered as labeled list items. Repeat `notes:` as often as needed. Plain text lines also become notes, so rough prose is safe.
 - `links:` — URLs, comma- or space-separated; rendered as clickable links.
-- `image:` — path to a still image, relative to the project root (e.g. `images/08-ashi-garami/diagram.png`). Placeholder filenames are allowed.
-- `video:` — path to an mp4, relative to the project root (e.g. `videos/08-ashi-garami/clip.mp4`). Renders as an inline player with controls, sized like images. One video per technique; placeholder filenames are allowed.
+- `image:` — just a filename (e.g. `butterfly-ashi.png`). `build.py` finds it anywhere under `images/` and writes the full path into the HTML. If the same name exists in several folders, the folder matching this data file's name wins; otherwise the build fails with the candidate list. Full relative paths still work. Placeholder filenames are allowed.
+- `video:` — just a filename (e.g. `arm-bar-sequence.mp4`), resolved anywhere under `videos/` the same way. Renders as an inline player with controls, sized like images. One video per technique; placeholder filenames are allowed. On a normal build, `build.py` overwrites referenced videos over 50 MB or with a codec other than H.264 with a 720p H.264 version; `--check` only reports what would be converted.
 - `alt:` and `caption:` — optional; require `image:` or `video:`. `alt:` labels the image/video for screen readers. If both `image:` and `video:` are given, the image becomes the video's poster frame.
 - Omit `image:`/`video:` entirely for techniques without media.
 - Leave fields out rather than writing `setup:` with nothing after it.

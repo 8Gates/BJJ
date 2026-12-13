@@ -11,13 +11,19 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
+import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 OUTPUT = ROOT / "BJJNotes.html"
+MEDIA_DIRS = {"image": ROOT / "images", "video": ROOT / "videos"}
 
 SECTION_FIELDS = {"id", "nav"}
 CARD_FIELDS = {"tags", "setup", "grips", "execution", "notes", "image", "video", "alt", "caption", "links"}
@@ -30,6 +36,11 @@ LABELS = {
 }
 FIELD_ORDER = ("tags", "setup", "grips", "execution", "notes", "links", "image", "video", "alt", "caption")
 URL_RE = re.compile(r"https?://[^\s,]+")
+
+# Videos larger than this are awkward for GitHub (50 MB is where it starts warning).
+MAX_VIDEO_BYTES = 50 * 1024 * 1024
+# Keep the aspect ratio, letterbox to a fixed 720p canvas, and cap the frame rate.
+VIDEO_FILTER = "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30"
 
 
 def esc(value: str) -> str:
@@ -97,6 +108,143 @@ def getattr_section(section, key):
     return section.get(key) if section else None
 
 
+def resolve_media(kind: str, value: str, section: dict | None) -> tuple[str | None, str | None]:
+    """Resolve a short media filename (or explicit path) to an HTML src."""
+    if not value:
+        return None, None
+    if value.lower().startswith("placeholder"):
+        return value, None
+
+    # Explicit paths (the old style) keep working.
+    if "/" in value or "\\" in value or Path(value).is_absolute():
+        candidate = ROOT / value
+        if not candidate.exists():
+            return None, f"{kind} not found: {value}"
+        try:
+            return candidate.resolve().relative_to(ROOT).as_posix(), None
+        except ValueError:
+            return value, None
+
+    base = MEDIA_DIRS[kind]
+    needle = value.casefold()
+    matches = [p for p in base.rglob("*") if p.is_file() and p.name.casefold() == needle]
+    if not matches:
+        return None, f"{kind} {value!r} not found (looked in {base.name}/)"
+    if len(matches) > 1 and section:
+        # Prefer the folder matching the data file, e.g. 08-ashi-garami.md -> images/08-ashi-garami/.
+        preferred = [p for p in matches if p.parent.name == Path(section["file"]).stem]
+        if len(preferred) == 1:
+            matches = preferred
+    if len(matches) > 1:
+        found = ", ".join(p.relative_to(ROOT).as_posix() for p in sorted(matches))
+        return None, f"ambiguous {kind} {value!r}; found in: {found}"
+    return matches[0].relative_to(ROOT).as_posix(), None
+
+
+def mb(size: int) -> str:
+    value = size / 1024 / 1024
+    return f"{value:.0f} MB" if value >= 10 else f"{value:.1f} MB"
+
+
+def probe_video(path: Path) -> dict:
+    """Read the video codec with ffprobe. Returns {} if unavailable."""
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        return {}
+    result = subprocess.run(
+        [ffprobe, "-v", "error", "-select_streams", "v:0",
+         "-show_entries", "stream=codec_name", "-of", "json", str(path)],
+        capture_output=True, text=True,
+    )
+    if result.returncode != 0:
+        return {}
+    try:
+        data = json.loads(result.stdout)
+    except json.JSONDecodeError:
+        return {}
+    return {"codec": ((data.get("streams") or [{}])[0]).get("codec_name", "")}
+
+
+def video_needs_reformat(path: Path) -> tuple[bool, str]:
+    """Videos that are too big or use a codec browsers cannot play get converted."""
+    size = path.stat().st_size
+    if size > MAX_VIDEO_BYTES:
+        return True, mb(size)
+    codec = probe_video(path).get("codec", "")
+    if codec and codec != "h264":
+        return True, f"codec {codec}"
+    return False, ""
+
+
+def ffmpeg_command(ffmpeg: str, source: Path, target: Path, audio: str) -> list[str]:
+    cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-i", str(source),
+           "-vf", VIDEO_FILTER, "-c:v", "libx264", "-preset", "medium", "-crf", "22",
+           "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.0"]
+    cmd += ["-c:a", "copy"] if audio == "copy" else ["-c:a", "aac", "-b:a", "128k"]
+    cmd += ["-movflags", "+faststart", "-y", str(target)]
+    return cmd
+
+
+def reformat_video(path: Path) -> int:
+    """Transcode in place to 720p H.264, returning the new size in bytes."""
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        raise RuntimeError("ffmpeg is not on PATH")
+    fd, temp_name = tempfile.mkstemp(prefix=path.stem + "-", suffix=".tmp.mp4", dir=path.parent)
+    os.close(fd)
+    temp = Path(temp_name)
+    try:
+        result = subprocess.run(ffmpeg_command(ffmpeg, path, temp, "copy"),
+                                capture_output=True, text=True)
+        if result.returncode != 0:
+            # Some source audio formats cannot be copied into MP4; re-encode it.
+            result = subprocess.run(ffmpeg_command(ffmpeg, path, temp, "aac"),
+                                    capture_output=True, text=True)
+        if result.returncode != 0:
+            raise RuntimeError(result.stderr.strip() or "ffmpeg failed")
+        os.replace(temp, path)
+    finally:
+        if temp.exists():
+            temp.unlink()
+    return path.stat().st_size
+
+
+def prepare_videos(sections: list[dict], check_only: bool) -> tuple[list[str], list[str]]:
+    """Convert referenced videos that are too large or use unsupported codecs.
+
+    --check only reports what would happen; a real build performs the conversion.
+    Video fields have already been resolved to project-relative paths by validate().
+    """
+    info, errors = [], []
+    paths = {
+        ROOT / value
+        for section in sections
+        for card in section["cards"]
+        for value in card["fields"].get("video", [])
+        if value and not value.lower().startswith("placeholder")
+    }
+    for path in sorted(paths):
+        if not path.exists():
+            continue  # validate() reports missing files
+        needs, reason = video_needs_reformat(path)
+        if not needs:
+            continue
+        name = path.relative_to(ROOT).as_posix()
+        if check_only:
+            info.append(f"note: {name} would be reformatted to 720p H.264 ({reason})")
+            continue
+        if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
+            errors.append(f"{name}: needs reformatting ({reason}) but ffmpeg/ffprobe is not on PATH")
+            continue
+        try:
+            before = path.stat().st_size
+            after = reformat_video(path)
+            info.append(f"reformatted {name}: {reason}, {mb(before)} -> {mb(after)}")
+        except Exception as exc:
+            errors.append(f"{name}: could not reformat video: {exc}")
+    return info, errors
+
+
 def validate(sections: list[dict]) -> list[str]:
     errors = []
     seen_ids = {}
@@ -128,9 +276,16 @@ def validate(sections: list[dict]) -> list[str]:
                 values = [v for v in fields.get(key, []) if v]
                 if len(values) > 1:
                     errors.append(f"{section['file']}:{card['line']}: more than one {key}")
+                resolved, ok = [], True
                 for value in values:
-                    if not value.lower().startswith("placeholder") and not (ROOT / value).exists():
-                        errors.append(f"{section['file']}:{card['line']}: {key} not found: {value}")
+                    path, problem = resolve_media(key, value, section)
+                    if problem:
+                        errors.append(f"{section['file']}:{card['line']}: {problem}")
+                        ok = False
+                    elif path:
+                        resolved.append(path)
+                if ok:
+                    fields[key] = resolved
     return errors
 
 
@@ -249,12 +404,17 @@ def main() -> int:
         if section:
             sections.append(section)
     errors.extend(validate(sections))
+    info, media_errors = prepare_videos(sections, args.check)
+    errors.extend(media_errors)
 
     if errors:
         print("Validation failed:", file=sys.stderr)
         for error in errors:
             print(f"  - {error}", file=sys.stderr)
         return 1
+
+    for line in info:
+        print(line)
 
     cards = sum(len(s["cards"]) for s in sections)
     if args.check:

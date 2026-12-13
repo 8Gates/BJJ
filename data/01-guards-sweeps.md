@@ -12,7 +12,7 @@ grips: Pummel for double underhooks or a tight deep underhook + far-side lapel/w
 execution: Whip legs to elevate their hips, swim underneath, grab the far foot, and come up on top.
 notes: Letting the opponent flatten your shoulders to the mat before extending the lockdown.
 links: https://www.youtube.com/watch?v=q_3D98PnTWA
-image: images/01-guards-sweeps/lockdown.png
+image: lockdown.png
 alt: Lockdown leg entanglement position
 caption: Figure 1: figure-4 lockdown
 
@@ -21,7 +21,7 @@ tags:
 setup: sweep from open guard (three points of contact)
 execution: take away your opponent's base by blocking one leg, pushing their hip or knee, and kicking out their other leg to knock them backward
 notes: 
-image: images/01-guards-sweeps/tripod.png
+image: tripod.png
 links:
 
 ## Dummy

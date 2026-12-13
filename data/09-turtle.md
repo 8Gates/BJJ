@@ -6,5 +6,6 @@
 id: turtle
 nav: Turtle
 
-## seatbelt
-notes: arm that goes across body elbow always controls hip.
+## control
+notes: your opponent has found themselves in a shameful position, when controlling, the arm across their body controls hip with elbow.
+tags: shameful
