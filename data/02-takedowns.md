@@ -1,4 +1,4 @@
-// Source for the 'Takedowns' section of BJJNotes.html.
+// Source for the 'Takedowns' section of index.html.
 // Edit this file, then run: python build.py
 // Fields: tags, setup, grips, execution, notes, links, image, video, alt, caption
 

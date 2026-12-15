@@ -1,13 +1,14 @@
 # Working on the BJJ notes
 
-`BJJNotes.html` is **generated**. Do not edit it directly — edit the small Markdown files in `data/`, then run `python build.py`.
+`
+index.html` is **generated**. Do not edit it directly — edit the small Markdown files in `data/`, then run `python build.py`.
 
 `BJJ Notes.md` is the original scratch notes. Leave it alone; it is reference material, not an input to the build.
 
 ## Workflow
 
 1. Edit the relevant file in `data/` (or create a new `NN-name.md` for a new category).
-2. Run `python build.py --check` to validate, then `python build.py` to regenerate `BJJNotes.html`.
+2. Run `python build.py --check` to validate, then `python build.py` to regenerate `index.html`.
 3. Verify the change in the browser if it is a layout/structure change.
 
 `build.py` fails on duplicate section IDs, duplicate technique names within a section, missing image or video files, and malformed files. Fix those errors rather than editing the generated HTML.

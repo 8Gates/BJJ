@@ -1,6 +1,6 @@
 # BJJ Notes
 
-A single-page, expandable reference of techniques. `BJJNotes.html` is generated — you write notes in small text files, then rebuild the page.
+A single-page, expandable reference of techniques. `index.html` is generated — you write notes in small text files, then rebuild the page.
 
 ## Where to write notes
 
@@ -26,10 +26,10 @@ Only write the fields you know — leave the rest out. `tags:`, `setup:`, `grips
 
 ```powershell
 python build.py --check    # validate your notes
-python build.py            # regenerate BJJNotes.html
+python build.py            # regenerate index.html
 ```
 
-Then open `BJJNotes.html` in a browser. Click a category header to expand it, then click a technique to read its notes.
+Then open `index.html` in a browser. Click a category header to expand it, then click a technique to read its notes.
 
 ## Video files
 
@@ -47,6 +47,6 @@ ffmpeg -i source.mp4 -vf "scale=1280:720:force_original_aspect_ratio=decrease,pa
 
 Point the agent at `AGENTS.md` (it has the full file format rules) and give it a task like:
 
-> Read `BJJ Notes.md` and the files in `data/`. For every technique in my notes that isn't already a card, add a `## Technique Name` block to the matching `data/` file with whatever setup/execution details my notes contain. Fill in empty fields on existing cards where my notes have information. Do not edit `BJJNotes.html` directly. Run `python build.py --check`, then `python build.py`, and tell me what you added.
+> Read `BJJ Notes.md` and the files in `data/`. For every technique in my notes that isn't already a card, add a `## Technique Name` block to the matching `data/` file with whatever setup/execution details my notes contain. Fill in empty fields on existing cards where my notes have information. Do not edit `index.html` directly. Run `python build.py --check`, then `python build.py`, and tell me what you added.
 
 If you want a specific category or technique handled, name it in the prompt, e.g. *"Only update `data/03-chokes.md` from my notes."*

@@ -1,10 +1,10 @@
-"""Generate BJJNotes.html from the small Markdown files in data/.
+"""Generate index.html from the small Markdown files in data/.
 
 Usage:
-    python build.py          # rebuild BJJNotes.html
+    python build.py          # rebuild index.html
     python build.py --check  # validate the data without writing anything
 
-Never edit BJJNotes.html by hand; edit data/*.md and rebuild.
+Never edit index.html by hand; edit data/*.md and rebuild.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
-OUTPUT = ROOT / "BJJNotes.html"
+OUTPUT = ROOT / "index.html"
 MEDIA_DIRS = {"image": ROOT / "images", "video": ROOT / "videos"}
 
 SECTION_FIELDS = {"id", "nav"}
