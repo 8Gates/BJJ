@@ -24,7 +24,11 @@ notes:
 image: tripod.png
 links:
 
-## Dummy
+## Scissor Sweep
+tags: gi, no-gi
+setup: open guard position, half guard and other variations
+execution: most importantly keep your leg in the knee notch, when they load their weight forward, sweep them over your leg and come up on top.
+notes: effective against opponents who post their hands on the mat for balance. Can grapevine the bottom leg to prevent them from posting their foot on the mat.
 
 ## Balloon
 
