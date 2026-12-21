@@ -1,6 +1,6 @@
 // Source for the 'Upper Body Subs' section of index.html.
 // Edit this file, then run: python build.py
-// Fields: tags, setup, grips, execution, notes, links, image, video, alt, caption
+// Fields: tags, setup, grips, execution, notes, sequence, links, image, video, alt, caption
 
 # Upper Body Subs
 id: upper body subs
@@ -14,6 +14,13 @@ notes: From side control, when the opponent frames, you can perform a gripless a
 ## crucifix
 setup: hip controlled seat belt with opponent in turtle
 execution: (1) opposite side wrist control (prevents posting) (2) crack the egg with knee of leg nearest hip (3) hook your other leg heel into elbow to drag it out (4) triangle the arm (5) roll to opposite side towards controlled wrist
+
+## Paper Cutter
+tags: gi, back triangle, head&arm
+setup: side-control, cross grips, chopping arm is thumb-in, opposite arm grip high on the lapel 
+execution: pull down on the lapel while simultaneously chopping down and flaring the elbow
+sequence: back triangle - maintaining grips, step behind the head and deadlift the body into a seated position, move your hand under the arm to grab your own ankle, fall to the side, take time to adjust before closing the triangle with leg
+sequence: head & arm - maintaining grips, step behind the head and deadlift the body into a seated position, move your hand under the arm to grab your own wrist, transition
 
 ## top triangle subs
 notes: choke, wrist lock, shotgun

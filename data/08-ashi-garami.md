@@ -1,6 +1,6 @@
 // Source for the 'Ashi Garami (Leg Entanglements)' section of index.html.
 // Edit this file, then run: python build.py
-// Fields: tags, setup, grips, execution, notes, links, image, video, alt, caption
+// Fields: tags, setup, grips, execution, notes, sequence, links, image, video, alt, caption
 
 # Ashi Garami (Leg Entanglements)
 id: ashi garami

@@ -1,6 +1,6 @@
 // Source for the 'Sequence Drills' section of index.html.
 // Edit this file, then run: python build.py
-// Fields: tags, setup, grips, execution, notes, links, image, video, alt, caption
+// Fields: tags, setup, grips, execution, notes, sequence, links, image, video, alt, caption
 
 # Sequence Drills
 id: sequence drills
@@ -8,7 +8,8 @@ nav: Sequence Drills
 
 ## Vortex of Death
 
-## Seven Deadly Sins (gi)
+## Seven Deadly Sins
+tags: gi
 notes: Starting with the zipper, you're choking hand keeps the same grip for 1-5. (1) zipper (2) hand removed from lapel goes behind neck punches towards ground (3) bow&arrow, hand removed from behind neck to outside knee, your knee placed on hip as you pull both grips upwards (4) modified bow&arrow knee on waist (5) (6) (7)
 
 ## Arm bar sequence

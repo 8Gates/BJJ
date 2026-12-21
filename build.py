@@ -26,15 +26,16 @@ OUTPUT = ROOT / "index.html"
 MEDIA_DIRS = {"image": ROOT / "images", "video": ROOT / "videos"}
 
 SECTION_FIELDS = {"id", "nav"}
-CARD_FIELDS = {"tags", "setup", "grips", "execution", "notes", "image", "video", "alt", "caption", "links"}
+CARD_FIELDS = {"tags", "setup", "grips", "execution", "notes", "image", "video", "alt", "caption", "links", "sequence"}
 LABELS = {
     "setup": "Setup",
     "grips": "Grips",
     "execution": "Execution",
     "notes": "Notes",
+    "sequence": "Sequence",
     "links": "Links",
 }
-FIELD_ORDER = ("tags", "setup", "grips", "execution", "notes", "links", "image", "video", "alt", "caption")
+FIELD_ORDER = ("tags", "setup", "grips", "execution", "notes", "sequence", "links", "image", "video", "alt", "caption")
 URL_RE = re.compile(r"https?://[^\s,]+")
 
 # Videos larger than this are awkward for GitHub (50 MB is where it starts warning).
@@ -298,7 +299,7 @@ def render_tags(values: list[str]) -> str:
 
 def render_notes(card: dict) -> str:
     out = []
-    for key in ("setup", "grips", "execution", "notes"):
+    for key in ("setup", "grips", "execution", "notes", "sequence"):
         for value in card["fields"].get(key, []):
             if value:
                 out.append(f"          <li><strong>{LABELS[key]}:</strong> {esc(value)}</li>")

@@ -1,6 +1,6 @@
 // Source for the 'Guards & Sweeps' section of index.html.
 // Edit this file, then run: python build.py
-// Fields: tags, setup, grips, execution, notes, links, image, video, alt, caption
+// Fields: tags, setup, grips, execution, notes, sequence, links, image, video, alt, caption
 
 # Guards & Sweeps
 id: g&s
@@ -17,9 +17,9 @@ alt: Lockdown leg entanglement position
 caption: Figure 1: figure-4 lockdown
 
 ## Tripod
-tags:
-setup: sweep from open guard (three points of contact)
-execution: take away your opponent's base by blocking one leg, pushing their hip or knee, and kicking out their other leg to knock them backward
+tags: gi, no-gi
+setup: sweep from open guard against a standing opponent (three points of contact)
+execution: grip ankle and same side place foot on hip, opposite foot hooks behind the knee of the other leg
 notes: 
 image: tripod.png
 links:
@@ -29,8 +29,3 @@ tags: gi, no-gi
 setup: open guard position, half guard and other variations
 execution: most importantly keep your leg in the knee notch, when they load their weight forward, sweep them over your leg and come up on top.
 notes: effective against opponents who post their hands on the mat for balance. Can grapevine the bottom leg to prevent them from posting their foot on the mat.
-
-## Balloon
-
-## Spider lasso
-notes: open guard position leading to triangle/bicep slicer/sweep
