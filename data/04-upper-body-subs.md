@@ -9,7 +9,7 @@ nav: Upper Body Subs
 ## americana
 setup: Side control, mount, kesa-gatame (open or closed scarfhold) and more. Kesa allows two americanas at once.
 execution: classic figure 4, keep the opponent's wrist on the mat and paint the ground. 
-notes: From side control, when the opponent frames, you can perform a gripless americana where your lower arm cranks the sub by tucking in your elbow. 
+notes: From side control, when the opponent frames, you can perform a gripless americana where your lower arm cranks the sub by tucking in your elbow. If in kesa (open scarf-hold), maintain the position by keeping throat *directly over throat and your legs scissored ~90° for base.
 
 ## crucifix
 setup: hip controlled seat belt with opponent in turtle
